@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MONITOR - 2 Cahaya Digital Scoring</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap');
+        
+        * {
+            box-sizing: border-box;
+        }
+
+        body { 
+            font-family: 'Montserrat', sans-serif; 
+            background-color: #f8fafc; 
+            color: #1e293b; 
+            margin: 0; 
+            height: 100vh; 
+            height: 100dvh;
+            width: 100vw; 
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* BACKGROUND IMAGE FULL TANPA TERPOTONG */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url('https://iili.io/oIWZZDx.png');
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: contain;
+            opacity: 0.14;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #screen-monitor {
+            position: relative;
+            z-index: 1;
+            background: transparent;
+        }
+        
+        /* SCROLLBAR CUSTOM */
+        .custom-scroll { overflow: auto; }
+
+        /* COLORS & SHADOWS */
+        .sudut-merah-bg { background-color: #ef4444; color: white; }
+        .sudut-biru-bg { background-color: #3b82f6; color: white; }
+        .leader-glow { 
+            box-shadow: 0 0 18px rgba(251, 191, 36, 0.95) !important; 
+            border: 4px solid #fbbf24 !important; 
+            z-index: 10; 
+        }
+
+        /* HEADER JUDUL MONITOR */
+        .mon-kejuaraan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(6px);
+            padding: clamp(4px, 1vh, 10px) clamp(10px, 2vw, 20px);
+            margin-bottom: clamp(4px, 0.8vh, 8px);
+            width: 100%;
+            border-radius: 0.85rem;
+            flex-shrink: 0;
+        }
+        .mon-logo-side { 
+            width: clamp(34px, 6.5vh, 80px); 
+            height: clamp(34px, 6.5vh, 80px); 
+            object-fit: contain; 
+            flex-shrink: 0;
+        }
+        .mon-kejuaraan-title-text { 
+            text-align: center; 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            padding: 0 8px;
+        }
+        .mon-kejuaraan-title-text h1 { 
+            font-size: clamp(14px, min(2.4vw, 3.2vh), 32px); 
+            font-weight: 800; 
+            color: #1e293b; 
+            text-transform: uppercase; 
+            line-height: 1.15; 
+            margin: 0; 
+        }
+        .mon-kejuaraan-title-text h2 { 
+            font-size: clamp(11px, min(1.8vw, 2.2vh), 22px); 
+            font-weight: 700; 
+            color: #10b981; 
+            text-transform: uppercase; 
+            margin-top: 2px; 
+        }
+        .mon-kejuaraan-title-text h2:empty {
+            display: none;
+        }
+
+        /* MATCH LIST MONITOR STYLES */
+        .mon-match-list-area { 
+            background: rgba(255, 255, 255, 0.92); 
+            backdrop-filter: blur(6px);
+            border: 1px solid #e2e8f0; 
+            border-radius: 1rem; 
+            padding: 12px; 
+            overflow: hidden; 
+            height: 100%; 
+        }
+        .mon-table-header { background: #f1f5f9; color: #1e293b; text-transform: uppercase; font-weight: 900; font-size: 14px; }
+        .mon-match-row { border-bottom: 1px solid #f1f5f9; transition: all 0.3s; }
+        .mon-match-row:hover { background: #f1f5f9; }
+        .mon-cell-blue { background: rgba(59, 130, 246, 0.05); border-left: 4px solid #3b82f6; color: #1e293b; }
+        .mon-cell-red { background: rgba(239, 68, 68, 0.05); border-left: 4px solid #ef4444; color: #1e293b; }
+        .slot-gray { background-color: #e2e8f0 !important; color: #94a3b8 !important; border-left-color: #cbd5e1 !important; }
+
+        /* AVATAR BOX */
+        .avatar-circle { 
+            width: clamp(34px, min(6.5vw, 8vh), 86px); 
+            height: clamp(34px, min(6.5vw, 8vh), 86px); 
+            border-radius: 50%; 
+            object-fit: cover; 
+            border: 3px solid #f1f5f9; 
+            background-color: #f1f5f9; 
+            flex-shrink: 0; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+        }
+        .avatar-mon-table { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; flex-shrink: 0; }
+
+        /* MONITOR CENTER STYLE */
+        .mon-center-divider { 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: space-between; 
+            padding: clamp(2px, 0.6vw, 10px);
+            width: clamp(92px, 15vw, 210px);
+            flex-shrink: 0;
+            height: 100%;
+            min-height: 0;
+        }
+
+        /* MONITOR PENALTY & ICONS */
+        .mon-pen-grid-v { 
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            grid-template-rows: repeat(3, minmax(0, 1fr)); 
+            gap: clamp(4px, min(0.7vw, 1vh), 10px); 
+            width: 100%; 
+            height: 100%; 
+            min-height: 0; 
+        }
+        .mon-pen-icon { 
+            width: 100%; height: 100%; min-width: 0; min-height: 0;
+            display: flex; align-items: center; justify-content: center; 
+            border: 2px solid #e2e8f0; border-radius: 10px; 
+            transition: all 0.3s; overflow: hidden; padding: 3px;
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+        .mon-pen-icon img {
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            object-position: center;
+            opacity: 0.3;
+            filter: grayscale(75%);
+            transition: all 0.3s;
+            pointer-events: none;
+            display: block;
+        }
+        .mon-pen-active-b, .mon-pen-active-m { 
+            background-color: #fbbf24 !important; 
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.95) !important; 
+            border: 3px solid #f59e0b !important; 
+            z-index: 5;
+        }
+        .mon-pen-active-b img, .mon-pen-active-m img {
+            opacity: 1;
+            filter: none;
+        }
+        
+        .mon-card-box { 
+            flex: 1; 
+            border-radius: clamp(1rem, 2.5vw, 2.5rem); 
+            transition: all 0.3s; 
+            overflow: hidden; 
+            width: 100%; 
+            min-height: 0;
+            position: relative; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            border-bottom-width: clamp(6px, 1.2vh, 14px); 
+            border-bottom-color: rgba(0,0,0,0.2); 
+            border-bottom-style: solid; 
+            margin: 0; 
+        }
+        .mon-score-val { 
+            font-size: clamp(3.5rem, min(16vw, 26vh), 220px) !important; 
+            margin: 0 !important; 
+            font-weight: 900 !important; 
+            line-height: 0.95 !important; 
+        }
+        
+        /* DROP BOX COMPACT */
+        .mon-dropping-box { 
+            border-radius: 8px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            padding: clamp(2px, 0.5vh, 6px) 2px; 
+            border-width: 2px;
+            border-style: solid;
+            overflow: hidden; 
+            transition: all 0.25s;
+        }
+        .mon-dropping-blue { background: rgba(239, 246, 255, 0.95); border-color: #93c5fd; }
+        .mon-dropping-blue .mon-dropping-label { color: #2563eb; }
+        .mon-dropping-blue .mon-dropping-val { color: #1e3a8a; }
+
+        .mon-dropping-red { background: rgba(254, 242, 242, 0.95); border-color: #fca5a5; }
+        .mon-dropping-red .mon-dropping-label { color: #dc2626; }
+        .mon-dropping-red .mon-dropping-val { color: #7f1d1d; }
+
+        .mon-dropping-label { font-size: clamp(8px, min(1vw, 1.4vh), 12px); font-weight: 800; text-transform: uppercase; line-height: 1.1; letter-spacing: 0.05em; }
+        .mon-dropping-val { font-size: clamp(12px, min(1.8vw, 2.8vh), 24px); font-weight: 900; line-height: 1.1; text-transform: lowercase; }
+
+        /* ANIMASI DROP JATUHAN */
+        @keyframes flashDropBg {
+            0% { background-color: #fbbf24; border-color: #f59e0b; box-shadow: 0 0 20px rgba(251, 191, 36, 0.9); transform: scale(1.06); }
+            50% { background-color: #fbbf24; border-color: #f59e0b; box-shadow: 0 0 20px rgba(251, 191, 36, 0.9); transform: scale(1.06); }
+            100% { box-shadow: none; transform: scale(1); }
+        }
+        .drop-flash {
+            animation: flashDropBg 1.5s ease-out forwards;
+        }
+        .drop-flash .mon-dropping-label, .drop-flash .mon-dropping-val {
+            color: white !important;
+        }
+
+        /* JURI & TECHNIQUE ICONS BOTTOM BAR */
+        .bottom-bar-container { height: clamp(38px, 7.5vh, 76px); }
+        
+        .mon-jr-indicator { 
+            width: 100%; height: 100%; 
+            border-radius: 8px; border: 2px solid #e2e8f0; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: clamp(12px, min(2.2vw, 3vh), 24px); font-weight: 900; 
+            color: #64748b; background: rgba(248, 250, 252, 0.95); transition: all 0.2s; 
+        }
+        .mon-jr-active { 
+            background: #1e293b !important; color: #fff !important; 
+            border-color: #fbbf24 !important; box-shadow: 0 0 12px rgba(0,0,0,0.4); 
+        }
+        
+        .mon-tech-mid-icon { 
+            width: 100%; height: 100%; min-width: 0; min-height: 0;
+            border-radius: 8px; border: 2px solid #e2e8f0; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: clamp(16px, min(3vw, 4vh), 34px); color: #64748b; background: rgba(248, 250, 252, 0.95); transition: all 0.2s;
+            overflow: hidden; padding: 3px;
+        }
+        .mon-tech-mid-icon img {
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 4px;
+            opacity: 0.4;
+            filter: grayscale(65%);
+            transition: all 0.2s;
+            pointer-events: none;
+        }
+        .mon-tech-mid-active { 
+            background: #fbbf24 !important; color: #1e293b !important; 
+            border-color: #f59e0b !important; box-shadow: 0 0 14px rgba(251, 191, 36, 0.7); 
+        }
+        .mon-tech-mid-active img {
+            opacity: 1;
+            filter: none;
+        }
+
+        /* VAR ANIMATION */
+        @keyframes varShuffle { 0% { background-color: #3b82f6; } 33% { background-color: #ef4444; } 66% { background-color: #f59e0b; } 100% { background-color: #3b82f6; } }
+        .var-shuffle-1 { animation: varShuffle 0.15s infinite; }
+        .var-shuffle-2 { animation: varShuffle 0.15s infinite 0.05s; }
+        .var-shuffle-3 { animation: varShuffle 0.15s infinite 0.1s; }
+        .mon-var-col { 
+            width: 100%; 
+            height: clamp(26px, 4.5vh, 54px); 
+            border-radius: 8px; 
+            border: 2px solid rgba(0,0,0,0.1); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: clamp(10px, min(1.8vw, 2.2vh), 18px); 
+            font-weight: 900; 
+            color: white; 
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3); 
+        }
+
+        /* ROUND INDICATOR */
+        .mon-round-indicator { 
+            width: clamp(24px, min(4vw, 5.5vh), 50px); 
+            height: clamp(24px, min(4vw, 5.5vh), 50px); 
+            border-radius: 8px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: clamp(11px, min(2vw, 2.6vh), 20px); 
+            font-weight: 900; 
+            transition: all 0.3s; 
+            border: 2px solid #e2e8f0; 
+        }
+        .mon-round-active { background-color: #ef4444 !important; color: white !important; border-color: #ef4444 !important; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4); transform: scale(1.08); }
+        .mon-round-inactive { background-color: rgba(241, 245, 249, 0.95); color: #94a3b8; }
+
+        .athlete-header-pill {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(4px);
+            border-radius: 0.75rem;
+            padding: 4px 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BANNER OFFLINE (Hanya muncul jika koneksi terputus) -->
+    <div id="mon-offline-pill" class="hidden fixed top-2 right-2 z-50 bg-rose-600 text-white px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider shadow-lg animate-pulse">
+        <i class="fas fa-wifi mr-1"></i> OFFLINE — MENYAMBUNG ULANG
+    </div>
+
+    <!-- SCREEN MONITOR -->
+    <div id="screen-monitor" class="p-2 md:p-3 lg:p-4 overflow-hidden h-full w-full flex flex-col">
+
+        <!-- VIEW SCORE LIVE -->
+        <div id="mon-view-score-container" class="flex-1 flex flex-col h-full min-h-0 overflow-hidden">
+            <div id="mon-scoring-area" class="w-full h-full flex flex-col min-h-0">
+                <div class="flex items-center justify-center h-full">
+                    <div class="text-center animate-pulse text-slate-600 bg-white/85 px-8 py-6 rounded-2xl shadow-md font-bold uppercase text-lg md:text-3xl">
+                        <i class="fas fa-spinner fa-spin mb-4 text-4xl md:text-6xl"></i><br>
+                        Menghubungkan ke Server Scoring...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW MATCH LIST (JADWAL) -->
+        <div id="mon-view-list-container" class="hidden flex-1 flex flex-col h-full min-h-0 overflow-hidden">
+            <div class="mon-match-list-area flex-1 flex flex-col shadow-lg min-h-0">
+                <div class="mb-3 md:mb-5 flex flex-wrap gap-2 justify-between items-center px-2 shrink-0">
+                    <span class="text-slate-800 font-black uppercase italic text-sm md:text-2xl"><i class="fas fa-list text-blue-600 mr-2 md:mr-3"></i> Jadwal Pertandingan</span>
+                    <div class="flex gap-2 md:gap-4 items-center">
+                        <button onclick="changeMonMatchPage(-1)" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 md:px-6 md:py-2.5 rounded-xl text-xs md:text-base font-bold shadow-md transition-all active:scale-95"><i class="fas fa-chevron-left"></i> PREV</button>
+                        <span id="mon-match-page-info" class="text-slate-800 font-black text-xs md:text-base bg-slate-200 px-3 py-2 md:px-5 md:py-2.5 rounded-xl">Halaman 1</span>
+                        <button onclick="changeMonMatchPage(1)" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 md:px-6 md:py-2.5 rounded-xl text-xs md:text-base font-bold shadow-md transition-all active:scale-95">NEXT <i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div class="flex-1 overflow-auto custom-scroll min-h-0">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="sticky top-0 z-10 shadow-sm">
+                            <tr class="mon-table-header">
+                                <th class="p-3 md:p-4 border-b border-slate-200" style="width: 5%;">No</th>
+                                <th class="p-3 md:p-4 border-b border-slate-200" style="width: 35%;">Info Partai</th>
+                                <th class="p-3 md:p-4 border-b border-slate-200" style="width: 25%;">Sudut Biru</th>
+                                <th class="p-3 md:p-4 border-b border-slate-200" style="width: 25%;">Sudut Merah</th>
+                                <th class="p-3 md:p-4 text-center border-b border-slate-200" style="width: 10%;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mon-match-list-body" class="text-slate-700 uppercase font-bold text-xs md:text-base"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+  apiKey: "AIzaSyB2k3T1Q5aagn7IakN-nmFgZkZM3QBxF-Y",
+  authDomain: "smi-scoring.firebaseapp.com",
+  databaseURL: "https://smi-scoring-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "smi-scoring",
+  storageBucket: "smi-scoring.firebasestorage.app",
+  messagingSenderId: "234210772070",
+  appId: "1:234210772070:web:3ab07e4014963812c299a7"
+};
+
+    // Dukungan Multi-Gelanggang via URL (?gel=A / ?gel=B), default tetap 'pencak_scoring_state'
+    const urlParams = new URLSearchParams(window.location.search);
+    const matCode = (urlParams.get('gel') || '').trim().toUpperCase();
+    const DB_ROOT_PATH = matCode ? `pencak_scoring_state_${matCode}` : 'pencak_scoring_state';
+
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+    const dbRef = ref(database, DB_ROOT_PATH);
+
+    // KONFIGURASI ICON
+    const ICONS = {
+        binaan1Biru: "https://iili.io/oKqdJgj.jpg",
+        binaan1Merah: "https://iili.io/oKqdJgj.jpg",
+        binaan2Biru: "https://iili.io/oKqdH0b.jpg",
+        binaan2Merah: "https://iili.io/oKqdH0b.jpg",
+        teguran1: "https://iili.io/oKqdUkQ.jpg",
+        teguran2: "https://iili.io/oKqdSYx.jpg",
+        peringatan1: "https://iili.io/oKqd82j.jpg",
+        peringatan2: "https://iili.io/oKqdeEu.jpg",
+        pukulan: "https://iili.io/oKqdkrb.jpg",
+        tendangan: "https://iili.io/oKqdjh7.jpg",
+        jatuhan: "https://iili.io/oKqdhIS.jpg"
+    };
+
+    // Sinkronisasi Waktu Server Firebase (agar lampu indikator juri akurat di semua PC/TV)
+    let serverTimeOffset = 0;
+    onValue(ref(database, '.info/serverTimeOffset'), (snap) => {
+        serverTimeOffset = snap.val() || 0;
+    });
+    function serverNow() {
+        return Date.now() + serverTimeOffset;
+    }
+
+    // Monitor Koneksi
+    onValue(ref(database, '.info/connected'), (snap) => {
+        const pill = document.getElementById('mon-offline-pill');
+        if (pill) pill.classList.toggle('hidden', !!snap.val());
+    });
+
+    // Wake Lock agar layar TV / Monitor tidak sleep
+    let wakeLockSentinel = null;
+    async function requestWakeLock() {
+        try {
+            if ('wakeLock' in navigator && !wakeLockSentinel) {
+                wakeLockSentinel = await navigator.wakeLock.request('screen');
+                wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+            }
+        } catch (_) {}
+    }
+    requestWakeLock();
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') requestWakeLock();
+    });
+
+    function toArraySafe(val) {
+        if (!val) return [];
+        if (Array.isArray(val)) return val.filter(x => x !== undefined && x !== null);
+        if (typeof val === 'object') {
+            return Object.keys(val)
+                .sort((a, b) => Number(a) - Number(b))
+                .map(k => val[k])
+                .filter(x => x !== undefined && x !== null);
+        }
+        return [];
+    }
+
+    window.state = {
+        timer: 120, babak: 1, isRunning: false, idx: 0, bertandingIdx: -1, persiapanIdx: -1, monViewMode: 'score',
+        matches: Array.from({length: 1000}, (_, i) => ({ p: i+1, m: "", b: "", km: "", kb: "", cat: "", kelas: "", gender: "", fase: "", status: 'idle', totalM: 0, totalB: 0, winner: "", winnerSide: "", photoB: "", photoM: "" })),
+        merah: { juri: {j1:[0,0,0], j2:[0,0,0], j3:[0,0,0]}, penHistory: [], jat: 0, jatHistory: [], dis: false, ud: false, wmp: false },
+        biru: { juri: {j1:[0,0,0], j2:[0,0,0], j3:[0,0,0]}, penHistory: [], jat: 0, jatHistory: [], dis: false, ud: false, wmp: false },
+        var: { active: false, type: '', votes: { j1: '', j2: '', j3: '' } },
+        lastHit: { sudut: '', time: 0, multiple: [], type: 0 }
+    };
+    
+    window.monMatchPage = 0;
+
+    let currentViewSig = "";
+    let hitOffTimer = null;
+    let dropOffTimerB = null;
+    let dropOffTimerM = null;
+    let lastListSig = "";
+
+    onValue(dbRef, (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+            window.state = data;
+            updateUI();
+
+            if (window.state.monViewMode === 'list') {
+                const listSig = JSON.stringify({
+                    b: window.state.bertandingIdx,
+                    p: window.state.persiapanIdx,
+                    pg: window.monMatchPage,
+                    m: toArraySafe(window.state.matches).filter(m => m && (m.m || m.b)).slice(window.monMatchPage * 10, (window.monMatchPage * 10) + 10)
+                });
+                if (listSig !== lastListSig) {
+                    lastListSig = listSig;
+                    renderMonMatchList();
+                }
+            }
+            switchMonView(window.state.monViewMode || 'score');
+        }
+    });
+
+    const tStr = (s) => `${Math.floor((s || 0) / 60).toString().padStart(2, '0')}:${((s || 0) % 60).toString().padStart(2, '0')}`;
+
+    const calculateTotal = (s) => {
+        const sc = window.state[s];
+        if (!sc || sc.dis || sc.ud || sc.wmp) return 0;
+
+        const sumArr = (arr) => toArraySafe(arr).reduce((a, b) => a + (Number(b) || 0), 0);
+        const j1T = sumArr(sc.juri?.j1);
+        const j2T = sumArr(sc.juri?.j2);
+        const j3T = sumArr(sc.juri?.j3);
+
+        const sorted = [j1T, j2T, j3T].sort((a, b) => a - b);
+        const tot = sorted[1] || 0;
+
+        const pMap = { teguran1: 1, teguran2: 2, peringatan1: 5, peringatan2: 10 };
+        let tp = 0;
+        toArraySafe(sc.penHistory).forEach(i => tp += (pMap[i?.type] || 0));
+
+        return tot + (Number(sc.jat) || 0) - tp;
+    };
+
+    function updateHitAndDropIndicators() {
+        const now = serverNow();
+
+        // Update indikator lampu J1, J2, J3 dan teknik pukulan/tendangan
+        const last = window.state.lastHit || { time: 0, multiple: [], type: 0, sudut: '' };
+        const multArr = toArraySafe(last.multiple);
+        const timeDiff = now - (Number(last.time) || 0);
+        const isRecent = (last.time > 0 && timeDiff >= -500 && timeDiff < 750);
+
+        ['biru', 'merah'].forEach(s => {
+            const sPre = s === 'biru' ? 'b-' : 'm-';
+            const isAct = isRecent && (last.sudut === s);
+
+            [1, 2, 3].forEach(j => {
+                const jAct = isAct && multArr.includes('j' + j);
+                const el = document.getElementById('mon-' + sPre + 'j' + j);
+                if (el) el.classList.toggle('mon-jr-active', jAct);
+            });
+        });
+
+        const midPuk = document.getElementById('mon-mid-puk');
+        const midTen = document.getElementById('mon-mid-ten');
+        if (midPuk) midPuk.classList.toggle('mon-tech-mid-active', isRecent && last.type === 1);
+        if (midTen) midTen.classList.toggle('mon-tech-mid-active', isRecent && last.type === 2);
+
+        // Jadwalkan pemadaman lampu secara pasti meski timer sedang pause / 00:00
+        if (hitOffTimer) { clearTimeout(hitOffTimer); hitOffTimer = null; }
+        if (isRecent) {
+            const waitMs = Math.max(50, 760 - Math.max(0, timeDiff));
+            hitOffTimer = setTimeout(updateHitAndDropIndicators, waitMs);
+        }
+
+        // Update flash Jatuhan
+        const dropBoxB = document.getElementById('mon-drop-box-b');
+        const dropBoxM = document.getElementById('mon-drop-box-m');
+        if (dropBoxB) {
+            const flashB = !!(window.lastJatTimeB && (Date.now() - window.lastJatTimeB < 1500));
+            dropBoxB.classList.toggle('drop-flash', flashB);
+        }
+        if (dropBoxM) {
+            const flashM = !!(window.lastJatTimeM && (Date.now() - window.lastJatTimeM < 1500));
+            dropBoxM.classList.toggle('drop-flash', flashM);
+        }
+    }
+
+    // MAIN UI UPDATER (Anti-flicker: hanya rebuild struktur saat ganti partai / layar pemenang)
+    window.updateUI = function() {
+        const activeIdx = window.state.bertandingIdx >= 0 ? window.state.bertandingIdx : (window.state.idx || 0);
+        const mb = window.state.matches?.[activeIdx];
+        const area = document.getElementById('mon-scoring-area');
+        if (!area) return;
+
+        if (!mb) {
+            currentViewSig = "";
+            area.innerHTML = `
+            <div class="flex items-center justify-center h-full">
+                <div class="text-center text-slate-600 bg-white/85 px-8 py-6 rounded-2xl shadow-md font-bold uppercase text-lg md:text-2xl">
+                    Menunggu Jadwal Partai dari Operator...
+                </div>
+            </div>`;
+            return;
+        }
+
+        // 1. LAYAR PEMENANG
+        if (mb.status === 'selesai' && mb.winnerSide) {
+            const winnerSig = `WIN_${mb.p}_${mb.winnerSide}_${mb.winner}_${mb.photoB}_${mb.photoM}`;
+            if (currentViewSig === winnerSig) return;
+            currentViewSig = winnerSig;
+
+            const isRed = mb.winnerSide === 'merah';
+            const isTie = mb.winnerSide === 'tie' || mb.winnerSide === 'none';
+            const overlayClass = isTie ? 'bg-slate-900/70' : (isRed ? 'bg-red-600/70' : 'bg-blue-600/70');
+            const textBgClass = isTie ? 'bg-slate-800' : (isRed ? 'sudut-merah-bg' : 'sudut-biru-bg');
+            const winName = mb.winnerSide === 'none'
+                ? (mb.winner || 'DISKUALIFIKASI')
+                : (mb.winnerSide === 'tie' ? 'KEPUTUSAN DEWAN' : (isRed ? mb.m : mb.b));
+            const winKont = mb.winnerSide === 'none'
+                ? 'GUGUR'
+                : (mb.winnerSide === 'tie' ? 'SCORE SERI' : (isRed ? mb.km : mb.kb));
+            const winPhoto = isTie ? '' : (isRed ? mb.photoM : mb.photoB);
+            const avWin = winPhoto ? `<img src="${winPhoto}" class="w-28 h-28 md:w-48 md:h-48 lg:w-56 lg:h-56 object-cover rounded-full border-4 md:border-[8px] border-white shadow-2xl mb-3 md:mb-6 z-20 relative">` : '';
+
+            const winNameHtml = isTie
+                ? `<div class="bg-slate-800 border-4 md:border-[6px] border-white/30 px-6 py-3 md:px-12 md:py-6 rounded-[1.5rem] md:rounded-[2.5rem] shadow-[0_10px_30px_rgba(0,0,0,0.6)] mb-3 md:mb-6 z-20 relative"><h1 class="text-2xl md:text-6xl font-black uppercase leading-tight m-0 text-white drop-shadow-md">${winName}</h1></div>`
+                : `<h1 class="text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-black uppercase leading-tight mb-2 md:mb-4 truncate max-w-full px-4 text-white drop-shadow-[0_5px_10px_rgba(0,0,0,0.8)] z-20 relative">${winName}</h1>`;
+
+            area.innerHTML = `
+            <div class="relative flex-1 rounded-[1.5rem] md:rounded-[3rem] text-center shadow-2xl flex flex-col items-center justify-center uppercase border-b-[8px] md:border-b-[16px] border-black/20 m-1 md:m-3 min-h-0 overflow-hidden">
+                <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover z-0">
+                    <source src="https://github.com/pencaksilatdigitalscoring/BRONZE-DIGITAL-SCORING-PENCAK-SILAT/raw/main/Dua_naga_terbang_menyatu_logo_202608012347.mp4" type="video/mp4">
+                </video>
+                <div class="absolute inset-0 ${overlayClass} z-10 backdrop-blur-sm"></div>
+                <div class="relative z-20 flex flex-col items-center justify-center w-full h-full p-4 md:p-10 animate-pulse min-h-0">
+                    <div class="bg-black/50 backdrop-blur-md px-5 py-2 md:px-8 md:py-3 rounded-full shadow-2xl mb-3 md:mb-6 border border-white/20 max-w-[95%]">
+                        <p class="text-xs sm:text-base md:text-2xl font-black uppercase tracking-widest text-white m-0 truncate">PEMENANG PARTAI ${mb.p} - ${mb.kelas} ${mb.fase} ${mb.cat} ${mb.gender}</p>
+                    </div>
+                    ${avWin}
+                    ${winNameHtml}
+                    <div class="${textBgClass} px-6 py-2 md:px-10 md:py-4 rounded-xl md:rounded-3xl truncate max-w-[90%] shadow-[0_10px_30px_rgba(0,0,0,0.5)] border-2 border-white/30 z-20 relative">
+                        <h2 class="text-base md:text-4xl font-bold uppercase text-white m-0">${winKont}</h2>
+                    </div>
+                </div>
+            </div>`;
+            return;
+        }
+
+        // 2. LAYAR SKOR LIVE: Bangun kerangka DOM hanya jika partai/foto/identitas berubah
+        const liveSig = `LIVE_${mb.p}_${mb.b}_${mb.kb}_${mb.m}_${mb.km}_${mb.fase}_${mb.kelas}_${mb.cat}_${mb.gender}_${mb.photoB}_${mb.photoM}_${matCode}`;
+        if (currentViewSig !== liveSig) {
+            currentViewSig = liveSig;
+            window.prevJatB = undefined;
+            window.prevJatM = undefined;
+
+            const avB = mb.photoB ? `<img src="${mb.photoB}" class="avatar-circle">` : `<div class="avatar-circle flex items-center justify-center text-slate-300 bg-white shadow-sm"><i class="fas fa-user text-xl md:text-4xl"></i></div>`;
+            const avM = mb.photoM ? `<img src="${mb.photoM}" class="avatar-circle">` : `<div class="avatar-circle flex items-center justify-center text-slate-300 bg-white shadow-sm"><i class="fas fa-user text-xl md:text-4xl"></i></div>`;
+            const matchDesc = `Partai ${mb.p} / ${mb.fase} / ${mb.kelas} ${mb.cat} ${mb.gender}`.toUpperCase();
+            const matTitleBadge = matCode ? ` <span class="text-emerald-600">(GEL. ${matCode})</span>` : '';
+
+            area.innerHTML = `
+            <div class="mon-kejuaraan-header shadow-sm border border-slate-200">
+                <img src="https://iili.io/CZgpAb4.jpg" class="mon-logo-side">
+                <div class="mon-kejuaraan-title-text">
+                    <h1>SMI JENEPONTO${matTitleBadge}</h1>
+                    <h2></h2>
+                </div>
+                <img src="https://iili.io/oIWZZDx.png" class="mon-logo-side">
+            </div>
+            
+            <div id="mon-match-info-header" class="w-full bg-slate-900 text-white py-1.5 px-3 rounded-xl text-center font-bold uppercase tracking-widest text-xs md:text-base lg:text-lg mb-2 shadow-md italic shrink-0 truncate">
+                ${matchDesc}
+            </div>
+
+            <div class="flex gap-2 md:gap-4 flex-1 min-h-0 w-full p-0.5">
+                
+                <!-- BIRU SIDE -->
+                <div class="flex flex-col flex-1 h-full min-w-0 min-h-0 uppercase">
+                    <div class="athlete-header-pill flex items-center gap-2 md:gap-3 w-full mb-1.5 md:mb-2 shrink-0 border border-slate-200/70">
+                        ${avB}
+                        <div class="overflow-hidden flex-1 min-w-0">
+                            <p class="text-sm sm:text-lg md:text-2xl lg:text-3xl font-black truncate text-slate-800 leading-tight">${mb.b || 'BIRU'}</p>
+                            <p class="text-[10px] sm:text-xs md:text-base font-bold text-blue-600 italic truncate bg-blue-50 inline-block px-2 py-0.5 rounded mt-0.5">${mb.kb || '---'}</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-1 gap-2 md:gap-3 min-h-0 p-1">
+                        <div class="flex flex-col w-[34%] max-w-[340px] h-full min-h-0">
+                            <div class="mon-pen-grid-v flex-1">
+                                <div id="mon-pen-b-binaan1" class="mon-pen-icon"><img src="${ICONS.binaan1Biru}" alt="Binaan 1"></div>
+                                <div id="mon-pen-b-binaan2" class="mon-pen-icon"><img src="${ICONS.binaan2Biru}" alt="Binaan 2"></div>
+                                <div id="mon-pen-b-teguran1" class="mon-pen-icon"><img src="${ICONS.teguran1}" alt="Teguran 1"></div>
+                                <div id="mon-pen-b-teguran2" class="mon-pen-icon"><img src="${ICONS.teguran2}" alt="Teguran 2"></div>
+                                <div id="mon-pen-b-peringatan1" class="mon-pen-icon"><img src="${ICONS.peringatan1}" alt="Peringatan 1"></div>
+                                <div id="mon-pen-b-peringatan2" class="mon-pen-icon"><img src="${ICONS.peringatan2}" alt="Peringatan 2"></div>
+                            </div>
+                        </div>
+                        <div id="mon-box-b" class="sudut-biru-bg p-2 md:p-4 text-center shadow-xl transition-all mon-card-box flex-1 relative flex flex-col justify-center h-full w-full">
+                            <div id="mon-var-b" class="absolute inset-x-0 top-0 p-2 md:p-3 flex gap-2 md:gap-3 z-10 hidden"></div>
+                            <h2 id="mon-score-b" class="mon-score-val z-10">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CENTER DIVIDER -->
+                <div class="mon-center-divider shrink-0 uppercase">
+                    <div class="font-black text-slate-800 bg-white/85 backdrop-blur-sm px-2 py-0.5 rounded-xl border border-slate-200/80 shadow-sm font-mono leading-none shrink-0" style="font-size: clamp(22px, min(4.8vw, 6.5vh), 64px);" id="mon-timer-disp">02:00</div>
+                    <div class="flex flex-col gap-1 md:gap-1.5 items-center justify-center flex-1 min-h-0 py-1">
+                        <div id="mon-round-1" class="mon-round-indicator mon-round-active shadow-md">I</div>
+                        <div id="mon-round-2" class="mon-round-indicator mon-round-inactive shadow-md">II</div>
+                        <div id="mon-round-3" class="mon-round-indicator mon-round-inactive shadow-md">III</div>
+                        <span class="text-[9px] md:text-xs font-black text-slate-600 mt-0.5 tracking-widest">ROUND</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5 w-full shrink-0">
+                        <div id="mon-drop-box-b" class="mon-dropping-box mon-dropping-blue shadow-sm">
+                            <span class="mon-dropping-label">drop</span>
+                            <span id="mon-drop-val-b" class="mon-dropping-val">0x</span>
+                        </div>
+                        <div id="mon-drop-box-m" class="mon-dropping-box mon-dropping-red shadow-sm">
+                            <span class="mon-dropping-label">drop</span>
+                            <span id="mon-drop-val-m" class="mon-dropping-val">0x</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MERAH SIDE -->
+                <div class="flex flex-col flex-1 h-full min-w-0 min-h-0 uppercase">
+                    <div class="athlete-header-pill flex items-center justify-end gap-2 md:gap-3 w-full mb-1.5 md:mb-2 shrink-0 border border-slate-200/70">
+                        <div class="overflow-hidden text-right flex-1 min-w-0">
+                            <p class="text-sm sm:text-lg md:text-2xl lg:text-3xl font-black truncate text-slate-800 leading-tight">${mb.m || 'MERAH'}</p>
+                            <p class="text-[10px] sm:text-xs md:text-base font-bold text-red-600 italic truncate bg-red-50 inline-block px-2 py-0.5 rounded mt-0.5">${mb.km || '---'}</p>
+                        </div>
+                        ${avM}
+                    </div>
+                    <div class="flex flex-1 gap-2 md:gap-3 min-h-0 p-1">
+                        <div id="mon-box-m" class="sudut-merah-bg p-2 md:p-4 text-center shadow-xl transition-all mon-card-box flex-1 relative flex flex-col justify-center h-full w-full">
+                            <div id="mon-var-m" class="absolute inset-x-0 top-0 p-2 md:p-3 flex gap-2 md:gap-3 z-10 hidden"></div>
+                            <h2 id="mon-score-m" class="mon-score-val z-10">0</h2>
+                        </div>
+                        <div class="flex flex-col w-[34%] max-w-[340px] h-full min-h-0">
+                            <div class="mon-pen-grid-v flex-1">
+                                <div id="mon-pen-m-binaan1" class="mon-pen-icon"><img src="${ICONS.binaan1Merah}" alt="Binaan 1"></div>
+                                <div id="mon-pen-m-binaan2" class="mon-pen-icon"><img src="${ICONS.binaan2Merah}" alt="Binaan 2"></div>
+                                <div id="mon-pen-m-teguran1" class="mon-pen-icon"><img src="${ICONS.teguran1}" alt="Teguran 1"></div>
+                                <div id="mon-pen-m-teguran2" class="mon-pen-icon"><img src="${ICONS.teguran2}" alt="Teguran 2"></div>
+                                <div id="mon-pen-m-peringatan1" class="mon-pen-icon"><img src="${ICONS.peringatan1}" alt="Peringatan 1"></div>
+                                <div id="mon-pen-m-peringatan2" class="mon-pen-icon"><img src="${ICONS.peringatan2}" alt="Peringatan 2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JURI & ICONS BOTTOM BAR -->
+            <div class="grid grid-cols-8 gap-1.5 md:gap-3 w-full mt-1.5 md:mt-2.5 shrink-0 bottom-bar-container">
+                <div id="mon-b-j1" class="mon-jr-indicator shadow-sm">J1</div>
+                <div id="mon-b-j2" class="mon-jr-indicator shadow-sm">J2</div>
+                <div id="mon-b-j3" class="mon-jr-indicator shadow-sm">J3</div>
+                <div id="mon-mid-puk" class="mon-tech-mid-icon shadow-sm"><img src="${ICONS.pukulan}" alt="Pukulan"></div>
+                <div id="mon-mid-ten" class="mon-tech-mid-icon shadow-sm"><img src="${ICONS.tendangan}" alt="Tendangan"></div>
+                <div id="mon-m-j1" class="mon-jr-indicator shadow-sm">J1</div>
+                <div id="mon-m-j2" class="mon-jr-indicator shadow-sm">J2</div>
+                <div id="mon-m-j3" class="mon-jr-indicator shadow-sm">J3</div>
+            </div>`;
+        }
+
+        // 3. UPDATE NILAI DINAMIS IN-PLACE (Tanpa reload gambar / tanpa kedip)
+        const timerDisp = document.getElementById('mon-timer-disp');
+        if (timerDisp) timerDisp.innerText = tStr(window.state.timer);
+
+        const currentBabak = window.state.babak || 1;
+        [1, 2, 3].forEach(r => {
+            const rEl = document.getElementById('mon-round-' + r);
+            if (rEl) {
+                rEl.classList.toggle('mon-round-active', currentBabak === r);
+                rEl.classList.toggle('mon-round-inactive', currentBabak !== r);
+            }
+        });
+
+        let tm = calculateTotal('merah');
+        let tb = calculateTotal('biru');
+        let threshold = 30;
+        const currentCat = (mb.cat || "").toUpperCase();
+        if (currentCat.includes("USIA DINI") || currentCat.includes("PRA REMAJA")) threshold = 20;
+
+        // Auto WMP aktif mulai Babak 2 & 3 (seragam dengan Panel Dewan)
+        let autoWmpB = false, autoWmpM = false;
+        if (currentBabak >= 2 && Math.abs(tm - tb) >= threshold) {
+            if (tm > tb) autoWmpB = true;
+            else if (tb > tm) autoWmpM = true;
+        }
+
+        const glowB = tb > tm;
+        const glowM = tm > tb;
+
+        const valB = window.state.biru?.dis ? "DISK" : window.state.biru?.ud ? "UD" : (window.state.biru?.wmp || autoWmpB) ? "WMP" : tb;
+        const valM = window.state.merah?.dis ? "DISK" : window.state.merah?.ud ? "UD" : (window.state.merah?.wmp || autoWmpM) ? "WMP" : tm;
+
+        let monDisplayB = valB, monDisplayM = valM;
+        let monBgB = "sudut-biru-bg", monBgM = "sudut-merah-bg";
+        let monFontSizeB = "mon-score-val", monFontSizeM = "mon-score-val";
+
+        const isVarActive = !!(window.state.var && window.state.var.active);
+
+        if (!isVarActive) {
+            if (["WMP", "DISK", "UD"].includes(valB)) {
+                monDisplayB = `<div class="bg-black/40 border-4 border-white/50 px-5 py-2 md:px-8 md:py-3 rounded-[1.2rem] md:rounded-[2rem] inline-flex items-center justify-center shadow-2xl backdrop-blur-sm"><span class="text-white drop-shadow-lg tracking-widest">${valB}</span></div>`;
+                monFontSizeB = 'text-4xl md:text-7xl font-black';
+            }
+            if (["WMP", "DISK", "UD"].includes(valM)) {
+                monDisplayM = `<div class="bg-black/40 border-4 border-white/50 px-5 py-2 md:px-8 md:py-3 rounded-[1.2rem] md:rounded-[2rem] inline-flex items-center justify-center shadow-2xl backdrop-blur-sm"><span class="text-white drop-shadow-lg tracking-widest">${valM}</span></div>`;
+                monFontSizeM = 'text-4xl md:text-7xl font-black';
+            }
+        }
+
+        let varBoxesHtml = "";
+        if (isVarActive) {
+            const vType = window.state.var.type || '';
+            const votes = window.state.var.votes || {};
+            const vArr = [votes.j1 || '', votes.j2 || '', votes.j3 || ''].filter(x => x !== '');
+
+            monDisplayB = `VERIFIKASI ${vType}`;
+            monDisplayM = `VERIFIKASI ${vType}`;
+            monFontSizeB = "text-base md:text-4xl font-black";
+            monFontSizeM = "text-base md:text-4xl font-black";
+            monBgB = "bg-yellow-500 !text-slate-900";
+            monBgM = "bg-yellow-500 !text-slate-900";
+
+            let boxes = [];
+            for (let i = 1; i <= 3; i++) {
+                const v = votes['j' + i] || '';
+                if (vArr.length < 3) {
+                    boxes.push(`<div class="mon-var-col var-shuffle-${i} uppercase">JURI ${i}</div>`);
+                } else {
+                    const bgCol = v === 'biru' ? 'bg-blue-600' : (v === 'merah' ? 'bg-red-600' : 'bg-yellow-500');
+                    boxes.push(`<div class="mon-var-col ${bgCol} uppercase">JURI ${i}</div>`);
+                }
+            }
+            varBoxesHtml = boxes.join('');
+
+            if (vArr.length === 3) {
+                const count = { biru: 0, merah: 0, kuning: 0 };
+                vArr.forEach(v => { if (count[v] !== undefined) count[v]++; });
+                if (count.biru >= 2) { monDisplayB = "VALID"; monDisplayM = "VALID"; monFontSizeB = "text-xl md:text-6xl font-black"; monFontSizeM = "text-xl md:text-6xl font-black"; monBgB = "sudut-biru-bg"; monBgM = "sudut-biru-bg"; }
+                else if (count.merah >= 2) { monDisplayB = "VALID"; monDisplayM = "VALID"; monFontSizeB = "text-xl md:text-6xl font-black"; monFontSizeM = "text-xl md:text-6xl font-black"; monBgB = "sudut-merah-bg"; monBgM = "sudut-merah-bg"; }
+                else if (count.kuning >= 2) { monDisplayB = "INVALID"; monDisplayM = "INVALID"; monFontSizeB = "text-xl md:text-6xl font-black"; monFontSizeM = "text-xl md:text-6xl font-black"; monBgB = "bg-yellow-500 !text-slate-900"; monBgM = "bg-yellow-500 !text-slate-900"; }
+            }
+        }
+
+        const boxB = document.getElementById('mon-box-b');
+        const boxM = document.getElementById('mon-box-m');
+        const scoreElB = document.getElementById('mon-score-b');
+        const scoreElM = document.getElementById('mon-score-m');
+        const varElB = document.getElementById('mon-var-b');
+        const varElM = document.getElementById('mon-var-m');
+
+        if (boxB) boxB.className = `${monBgB} p-2 md:p-4 text-center shadow-xl transition-all mon-card-box ${(!isVarActive && glowB) ? 'leader-glow' : ''} flex-1 relative flex flex-col justify-center h-full w-full`;
+        if (boxM) boxM.className = `${monBgM} p-2 md:p-4 text-center shadow-xl transition-all mon-card-box ${(!isVarActive && glowM) ? 'leader-glow' : ''} flex-1 relative flex flex-col justify-center h-full w-full`;
+
+        if (scoreElB) {
+            scoreElB.className = `${monFontSizeB} z-10`;
+            scoreElB.innerHTML = monDisplayB;
+        }
+        if (scoreElM) {
+            scoreElM.className = `${monFontSizeM} z-10`;
+            scoreElM.innerHTML = monDisplayM;
+        }
+        if (varElB) {
+            varElB.innerHTML = varBoxesHtml;
+            varElB.classList.toggle('hidden', !isVarActive);
+        }
+        if (varElM) {
+            varElM.innerHTML = varBoxesHtml;
+            varElM.classList.toggle('hidden', !isVarActive);
+        }
+
+        // Jatuhan (Drop)
+        const curJatB = toArraySafe(window.state.biru?.jatHistory).filter(j => j.round === currentBabak).length;
+        const curJatM = toArraySafe(window.state.merah?.jatHistory).filter(j => j.round === currentBabak).length;
+
+        if (typeof window.prevJatB === 'undefined') window.prevJatB = curJatB;
+        if (typeof window.prevJatM === 'undefined') window.prevJatM = curJatM;
+
+        if (curJatB > window.prevJatB) {
+            window.lastJatTimeB = Date.now();
+            if (dropOffTimerB) clearTimeout(dropOffTimerB);
+            dropOffTimerB = setTimeout(updateHitAndDropIndicators, 1550);
+        }
+        if (curJatM > window.prevJatM) {
+            window.lastJatTimeM = Date.now();
+            if (dropOffTimerM) clearTimeout(dropOffTimerM);
+            dropOffTimerM = setTimeout(updateHitAndDropIndicators, 1550);
+        }
+        window.prevJatB = curJatB;
+        window.prevJatM = curJatM;
+
+        const dropValB = document.getElementById('mon-drop-val-b');
+        const dropValM = document.getElementById('mon-drop-val-m');
+        if (dropValB) dropValB.innerText = `${curJatB}x`;
+        if (dropValM) dropValM.innerText = `${curJatM}x`;
+
+        // Penalti per sudut
+        ['biru', 'merah'].forEach(s => {
+            const sPre = s === 'biru' ? 'b-' : 'm-';
+            const hist = toArraySafe(window.state[s]?.penHistory);
+            ['binaan1', 'binaan2', 'teguran1', 'teguran2', 'peringatan1', 'peringatan2'].forEach(p => {
+                const act = p.startsWith('peringatan')
+                    ? hist.some(x => x && x.type === p)
+                    : hist.some(x => x && x.type === p && x.round === currentBabak);
+                const el = document.getElementById(`mon-pen-${sPre}${p}`);
+                if (el) {
+                    if (s === 'biru') el.classList.toggle('mon-pen-active-b', act);
+                    else el.classList.toggle('mon-pen-active-m', act);
+                }
+            });
+        });
+
+        updateHitAndDropIndicators();
+    };
+
+    window.switchMonView = function(mode) {
+        const scoreContainer = document.getElementById('mon-view-score-container');
+        const listContainer = document.getElementById('mon-view-list-container');
+        if (mode === 'score') {
+            scoreContainer.classList.remove('hidden');
+            listContainer.classList.add('hidden');
+        } else {
+            scoreContainer.classList.add('hidden');
+            listContainer.classList.remove('hidden');
+        }
+    };
+
+    window.renderMonMatchList = function() {
+        const body = document.getElementById('mon-match-list-body');
+        if (!body) return;
+        const list = toArraySafe(window.state.matches).filter(m => m && (m.m || m.b));
+        const start = window.monMatchPage * 10;
+        const pageItems = list.slice(start, start + 10);
+        const bIdx = window.state.bertandingIdx;
+        const pIdx = window.state.persiapanIdx;
+
+        body.innerHTML = pageItems.map((m) => {
+            const realIdx = m.p - 1;
+            const isBertanding = (realIdx === bIdx);
+            const isSelesai = m.status === 'selesai';
+            const isPersiapan = !isSelesai && !isBertanding && (realIdx === pIdx || (bIdx >= 0 && realIdx > bIdx && realIdx <= bIdx + 3));
+
+            let statusLabel = '';
+            if (isBertanding) {
+                statusLabel = '<span class="text-emerald-600 font-black bg-emerald-100 px-3 py-2 md:px-5 md:py-3 rounded-xl shadow-sm">LIVE</span>';
+            } else if (isSelesai) {
+                statusLabel = `<span class="bg-slate-800 px-3 py-2 md:px-5 md:py-3 rounded-xl text-white font-black shadow-sm">${m.totalB || 0} - ${m.totalM || 0}</span>`;
+            } else if (isPersiapan) {
+                statusLabel = '<span class="text-amber-600 font-black bg-amber-100 px-3 py-2 md:px-5 md:py-3 rounded-xl shadow-sm">SIAP</span>';
+            } else {
+                statusLabel = '<span class="text-slate-400">WAIT</span>';
+            }
+
+            const bGray = (isSelesai && (m.winnerSide === 'merah' || m.winnerSide === 'none' || m.disB)) ? 'slot-gray' : '';
+            const mGray = (isSelesai && (m.winnerSide === 'biru' || m.winnerSide === 'none' || m.disM)) ? 'slot-gray' : '';
+
+            const avB = m.photoB ? `<img src="${m.photoB}" class="avatar-mon-table">` : `<div class="avatar-mon-table bg-slate-100 flex items-center justify-center"><i class="fas fa-user text-xs md:text-base text-slate-300"></i></div>`;
+            const avM = m.photoM ? `<img src="${m.photoM}" class="avatar-mon-table">` : `<div class="avatar-mon-table bg-slate-100 flex items-center justify-center"><i class="fas fa-user text-xs md:text-base text-slate-300"></i></div>`;
+
+            return `
+            <tr class="mon-match-row">
+                <td class="p-3 md:p-4 border-r border-slate-100 text-center font-black">${m.p}</td>
+                <td class="p-3 md:p-4 border-r border-slate-100 leading-tight">
+                    <div class="text-emerald-600 font-black uppercase mb-1 md:mb-2 text-sm md:text-lg"><i class="fas fa-trophy mr-2"></i> Partai ${m.p}</div>
+                    <div class="text-slate-800 text-xs md:text-sm">${m.fase} - ${m.kelas} ${m.cat} ${m.gender}</div>
+                </td>
+                <td class="p-3 md:p-4 mon-cell-blue border-r border-slate-100 ${bGray}">
+                    <div class="flex items-center gap-2 md:gap-4">
+                        ${avB}
+                        <div class="overflow-hidden">
+                            <div class="${bGray ? 'text-slate-400' : 'text-slate-800'} truncate font-black text-sm md:text-lg">${m.b}</div>
+                            <div class="text-[10px] md:text-xs text-slate-500 truncate font-bold mt-1">${m.kb}</div>
+                        </div>
+                    </div>
+                </td>
+                <td class="p-3 md:p-4 mon-cell-red border-r border-slate-100 ${mGray}">
+                    <div class="flex items-center gap-2 md:gap-4">
+                        ${avM}
+                        <div class="overflow-hidden">
+                            <div class="${mGray ? 'text-slate-400' : 'text-slate-800'} truncate font-black text-sm md:text-lg">${m.m}</div>
+                            <div class="text-[10px] md:text-xs text-slate-500 truncate font-bold mt-1">${m.km}</div>
+                        </div>
+                    </div>
+                </td>
+                <td class="p-3 md:p-4 text-center">
+                    <div class="flex items-center justify-center">${statusLabel}</div>
+                </td>
+            </tr>`;
+        }).join('');
+
+        const total = list.length;
+        document.getElementById('mon-match-page-info').innerText = `Halaman ${window.monMatchPage + 1} / ${Math.max(1, Math.ceil(total / 10))}`;
+    };
+
+    window.changeMonMatchPage = function(v) {
+        const total = toArraySafe(window.state.matches).filter(m => m && (m.m || m.b)).length;
+        const max = Math.max(0, Math.ceil(total / 10) - 1);
+        let n = window.monMatchPage + v;
+        if (n >= 0 && n <= max) {
+            window.monMatchPage = n;
+            renderMonMatchList();
+        }
+    };
+</script>
+</body>
+</html>
